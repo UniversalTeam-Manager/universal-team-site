@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Team — Сервисы по Blox Fruits</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Unbounded -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Unbounded:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Unbounded', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* Фиксированный фоновый логотип UNIVERSAL */
+        .bg-watermark-wrapper {
+            position: fixed;
+            inset: 0;
+            z-index: -10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            overflow: hidden;
+            background-color: #000000;
+        }
+
+        .bg-watermark-logo {
+            width: 92vw;
+            max-width: 1180px;
+            opacity: 0.10;
+            transform: rotate(-10deg) translateY(0px);
+            transition: transform 0.12s ease-out;
+            will-change: transform;
+        }
+
+        /* Тонкая монохромная сетка */
+        .bg-mono-grid {
+            position: fixed;
+            inset: 0;
+            z-index: -9;
+            pointer-events: none;
+            background-image:
+                linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 48px 48px;
+        }
+
+        /* Полупрозрачные темные карточки */
+        .mono-card {
+            background: rgba(10, 10, 10, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            transition: all 0.25s ease;
+        }
+
+        .mono-card:hover {
+            border-color: rgba(255, 255, 255, 0.42);
+            background: rgba(16, 16, 16, 0.9);
+        }
+
+        /* Белая кнопка */
+        .btn-white {
+            background-color: #ffffff;
+            color: #000000;
+            transition: all 0.25s ease;
+        }
+
+        .btn-white:hover {
+            background-color: #e5e5e5;
+            transform: translateY(-2px);
+            box-shadow: 0 0 24px rgba(255, 255, 255, 0.22);
+        }
+
+        /* Контурная кнопка */
+        .btn-outline {
+            background-color: rgba(10, 10, 10, 0.75);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            transition: all 0.25s ease;
+        }
+
+        .btn-outline:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-color: #ffffff;
+        }
+
+        /* Кастомный скроллбар */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #000000; }
+        ::-webkit-scrollbar-thumb { background: #262626; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #404040; }
+
+        /* Аккордеон FAQ */
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.35s ease;
+        }
+        .faq-item.open .faq-answer {
+            max-height: 260px;
+        }
+        .faq-item.open .faq-icon {
+            transform: rotate(180deg);
+        }
+    </style>
+</head>
+<body class="relative antialiased selection:bg-white selection:text-black">
+
+    <!-- Фиксированный фон с наклонным логотипом UNIVERSAL -->
+    <div class="bg-watermark-wrapper" aria-hidden="true">
+        <div id="parallax-logo" class="bg-watermark-logo">
+            <svg viewBox="0 0 1000 280" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+                <rect x="16" y="16" width="968" height="248" rx="44" fill="#000000" stroke="#FFFFFF" stroke-width="24"/>
+                <text
+                    x="500"
+                    y="196"
+                    text-anchor="middle"
+                    fill="#FFFFFF"
+                    font-family="Unbounded, Inter, Arial Black, sans-serif"
+                    font-weight="900"
+                    font-style="italic"
+                    font-size="130"
+                    letter-spacing="-6"
+                    textLength="860"
+                    lengthAdjust="spacingAndGlyphs"
+                >UNIVERSAL</text>
+            </svg>
+        </div>
+    </div>
+    <div class="bg-mono-grid" aria-hidden="true"></div>
+
+    <!-- Всплывающее уведомление (Toast) -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none max-w-sm w-full px-4">
+        <div class="mono-card rounded-2xl p-4 border-l-4 border-l-white shadow-2xl flex items-start gap-3">
+            <div class="bg-white/10 p-2 rounded-xl text-white shrink-0">
+                <i id="toast-icon" data-lucide="check-circle-2" class="w-5 h-5"></i>
+            </div>
+            <div>
+                <h4 id="toast-title" class="font-bold text-white text-sm">Уведомление</h4>
+                <p id="toast-msg" class="text-neutral-300 text-xs mt-1 leading-relaxed">Текст сообщения</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно с готовым текстом заявки (если Telegram бот ещё не настроен) -->
+    <div id="order-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="mono-card rounded-3xl max-w-lg w-full p-6 sm:p-8 border border-white/25 shadow-2xl relative">
+            <button id="close-modal-btn" class="absolute top-5 right-5 p-2 rounded-xl text-neutral-400 hover:text-white hover:bg-white/10 transition-colors" aria-label="Закрыть">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-white">
+                    <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 class="font-display font-bold text-lg text-white">Заявка сформирована</h3>
+                    <p class="text-xs text-neutral-400">Telegram-бот ещё не подключён</p>
+                </div>
+            </div>
+            <p class="text-neutral-300 text-sm mb-4">
+                Скопируйте готовый текст ниже и отправьте его менеджеру в Discord: <strong class="text-white">universalprogrammer</strong>
+            </p>
+            <textarea id="modal-order-text" readonly rows="9" class="w-full bg-black border border-white/20 rounded-xl p-4 text-xs sm:text-sm text-neutral-200 font-mono focus:outline-none mb-5 resize-none"></textarea>
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button id="copy-order-btn" class="btn-white w-full py-3.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2">
+                    <i data-lucide="copy" class="w-4 h-4"></i>
+                    Скопировать заявку
+                </button>
+                <button id="copy-discord-btn" class="btn-outline w-full sm:w-auto px-5 py-3.5 rounded-xl font-semibold text-sm whitespace-nowrap flex items-center justify-center gap-2">
+                    <i data-lucide="message-square" class="w-4 h-4"></i>
+                    Скопировать Discord
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 1. Навигация (Navbar) -->
+    <header class="sticky top-0 z-40 bg-black/80 backdrop-blur-xl border-b border-white/15">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Логотип -->
+                <a href="#" class="flex items-center gap-3 group">
+                    <div class="px-2.5 py-1.5 rounded-lg border-2 border-white bg-black transform -rotate-6 group-hover:rotate-0 transition-transform">
+                        <span class="font-display font-black italic text-xs tracking-tighter text-white block leading-none">UNIVERSAL</span>
+                    </div>
+                    <div class="hidden sm:block">
+                        <span class="font-display font-bold text-sm tracking-wide text-white block leading-none">TEAM</span>
+                        <span class="text-[10px] uppercase tracking-[0.2em] text-neutral-400 font-semibold">Blox Fruits</span>
+                    </div>
+                </a>
+
+                <!-- Ссылки (Desktop) -->
+                <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-neutral-300">
+                    <a href="#services" class="hover:text-white transition-colors">Услуги</a>
+                    <a href="#order" class="hover:text-white transition-colors">Калькулятор</a>
+                    <a href="#features" class="hover:text-white transition-colors">Преимущества</a>
+                    <a href="#reviews" class="hover:text-white transition-colors">Отзывы</a>
+                    <a href="#faq" class="hover:text-white transition-colors">FAQ</a>
+                </nav>
+
+                <!-- Кнопка CTA -->
+                <div class="hidden md:flex items-center gap-3">
+                    <span class="text-xs text-neutral-400 font-medium hidden lg:inline-flex items-center gap-1.5 mr-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+                        10:00 – 24:00 МСК
+                    </span>
+                    <a href="#order" class="btn-white font-bold text-sm px-6 py-2.5 rounded-xl flex items-center gap-2">
+                        <i data-lucide="zap" class="w-4 h-4"></i>
+                        Заказать
+                    </a>
+                </div>
+
+                <!-- Мобильное меню (кнопка) -->
+                <button id="mobile-menu-btn" class="md:hidden p-2 rounded-xl text-white border border-white/15 hover:bg-white/10 transition-colors" aria-label="Открыть меню">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Выпадающее мобильное меню -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-white/15 bg-black/95 backdrop-blur-xl px-4 py-4 space-y-3">
+            <a href="#services" class="block py-2 text-neutral-300 hover:text-white font-medium">Услуги</a>
+            <a href="#order" class="block py-2 text-neutral-300 hover:text-white font-medium">Калькулятор</a>
+            <a href="#features" class="block py-2 text-neutral-300 hover:text-white font-medium">Преимущества</a>
+            <a href="#reviews" class="block py-2 text-neutral-300 hover:text-white font-medium">Отзывы</a>
+            <a href="#faq" class="block py-2 text-neutral-300 hover:text-white font-medium">FAQ</a>
+            <div class="text-xs text-neutral-400 pt-1">График работы: 10:00 – 24:00 МСК</div>
+            <a href="#order" class="btn-white font-bold text-sm px-5 py-3 rounded-xl flex items-center justify-center gap-2 w-full mt-2">
+                <i data-lucide="zap" class="w-4 h-4"></i>
+                Заказать
+            </a>
+        </div>
+    </header>
+
+    <!-- 2. Hero-секция -->
+    <section class="relative pt-16 pb-20 lg:pt-24 lg:pb-28">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center max-w-4xl mx-auto">
+                <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/5 border border-white/20 text-white text-xs sm:text-sm font-semibold mb-7 backdrop-blur-md">
+                    <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+                    Собственный приватный скрипт • Мифики / Скины / Мутации / Перманенты
+                </div>
+
+                <h1 class="font-display font-black text-3xl sm:text-5xl lg:text-6xl leading-[1.14] tracking-tight text-white mb-6 uppercase">
+                    Сервисы по Blox Fruits от
+                    <span class="inline-block px-3 py-1 mt-2 border-2 border-white rounded-xl bg-black/80 transform -rotate-2 italic">
+                        Universal Team
+                    </span>
+                </h1>
+
+                <p class="text-neutral-300 text-base sm:text-lg lg:text-xl max-w-2xl mx-auto mb-10 leading-relaxed">
+                    Прокачка уровня, фарм Beli и фрагментов, расы V4, рейды и мечи. Выполняем заказы с помощью <strong class="text-white">собственного приватного скрипта Universal Team</strong>. Оплата только <strong class="text-white">мификами, скинами, мутациями и перманентами</strong> — без рублей и реальных денег.
+                </p>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16">
+                    <a href="#order" class="btn-white w-full sm:w-auto px-8 py-4 rounded-2xl font-bold flex items-center justify-center gap-2 text-base">
+                        <i data-lucide="send" class="w-5 h-5"></i>
+                        Оформить заказ
+                    </a>
+                    <a href="#services" class="btn-outline w-full sm:w-auto px-8 py-4 rounded-2xl font-semibold flex items-center justify-center gap-2 text-base backdrop-blur-md">
+                        <i data-lucide="list" class="w-5 h-5"></i>
+                        Смотреть прайс
+                    </a>
+                </div>
+
+                <!-- 3 карточки статистики -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto">
+                    <div class="mono-card rounded-2xl p-5 flex items-center justify-center gap-4">
+                        <div class="p-3 rounded-xl bg-white/10 text-white border border-white/15">
+                            <i data-lucide="trophy" class="w-6 h-6"></i>
+                        </div>
+                        <div class="text-left">
+                            <div class="font-display font-bold text-2xl text-white">119</div>
+                            <div class="text-xs text-neutral-400 font-medium">Выполненных заказов</div>
+                        </div>
+                    </div>
+                    <div class="mono-card rounded-2xl p-5 flex items-center justify-center gap-4">
+                        <div class="p-3 rounded-xl bg-white/10 text-white border border-white/15">
+                            <i data-lucide="star" class="w-6 h-6"></i>
+                        </div>
+                        <div class="text-left">
+                            <div class="font-display font-bold text-2xl text-white">4.7 / 5.0</div>
+                            <div class="text-xs text-neutral-400 font-medium">Средний рейтинг</div>
+                        </div>
+                    </div>
+                    <div class="mono-card rounded-2xl p-5 flex items-center justify-center gap-4">
+                        <div class="p-3 rounded-xl bg-white/10 text-white border border-white/15">
+                            <i data-lucide="clock" class="w-6 h-6"></i>
+                        </div>
+                        <div class="text-left">
+                            <div class="font-display font-bold text-xl text-white">10:00 – 24:00</div>
+                            <div class="text-xs text-neutral-400 font-medium">Ежедневно по МСК</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. Каталог услуг (7 услуг, фильтры) -->
+    <section id="services" class="py-20 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-6">
+                <div>
+                    <span class="text-neutral-400 font-semibold text-xs uppercase tracking-[0.2em]">Прайс-лист в фруктах • Ориентир Bloxfruitsvalues.com</span>
+                    <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mt-2">Услуги и цены</h2>
+                </div>
+
+                <!-- Табы фильтрации -->
+                <div id="filter-tabs" class="flex flex-wrap gap-2">
+                    <button data-category="all" class="filter-btn active px-4 py-2 rounded-xl text-sm font-bold transition-all bg-white text-black shadow-lg">
+                        Все
+                    </button>
+                    <button data-category="leveling" class="filter-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all mono-card text-neutral-300 hover:text-white">
+                        Прокачка и фарм
+                    </button>
+                    <button data-category="race_raids" class="filter-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all mono-card text-neutral-300 hover:text-white">
+                        Расы и рейды
+                    </button>
+                    <button data-category="swords_styles" class="filter-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all mono-card text-neutral-300 hover:text-white">
+                        Мечи и стили
+                    </button>
+                </div>
+            </div>
+
+            <!-- Информационная плашка об оплате -->
+            <div class="mono-card rounded-2xl p-4 sm:p-5 mb-8 border border-white/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div class="flex items-start sm:items-center gap-3.5">
+                    <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-white shrink-0">
+                        <i data-lucide="info" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-white text-sm sm:text-base">Оплата: Мифики, Скины, Мутации и Перманенты</h3>
+                        <p class="text-neutral-400 text-xs sm:text-sm mt-0.5">Ориентируемся на рыночные значения вроде <span class="text-white font-medium">Bloxfruitsvalues.com</span>. Итоговый курс фиксируется при подтверждении заказа.</p>
+                    </div>
+                </div>
+                <div class="text-xs text-neutral-300 bg-white/5 border border-white/15 px-3.5 py-2 rounded-xl whitespace-nowrap">
+                    Discord: <strong class="text-white">universalprogrammer</strong>
+                </div>
+            </div>
+
+            <!-- Сетка карточек услуг -->
+            <div id="services-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </div>
+    </section>
+
+    <!-- 4. Интерактивный калькулятор / форма заказа -->
+    <section id="order" class="py-20 relative">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mono-card rounded-3xl p-6 sm:p-10 border border-white/25 shadow-2xl relative overflow-hidden">
+                <div class="text-center mb-10">
+                    <span class="text-neutral-400 font-semibold text-xs uppercase tracking-[0.2em]">Заявка напрямую в Telegram • 10:00 – 24:00 МСК</span>
+                    <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mt-2">Калькулятор заказа</h2>
+                    <p class="text-neutral-400 text-sm sm:text-base mt-2">Выберите услугу, нужную опцию и предложите оплату. Итоговый курс фиксируем при подтверждении.</p>
+                </div>
+
+                <form id="order-form" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Выбор услуги -->
+                        <div class="md:col-span-2">
+                            <label for="service-select" class="block text-sm font-medium text-neutral-300 mb-2">Услуга</label>
+                            <select id="service-select" required class="w-full bg-black border border-white/20 rounded-xl px-4 py-3.5 text-white focus:outline-none focus:border-white transition-colors">
+                                <!-- Заполняется динамически -->
+                            </select>
+                        </div>
+
+                        <!-- Динамический блок подуслуг / количества -->
+                        <div id="subservice-container" class="md:col-span-2 hidden">
+                            <label id="subservice-label" class="block text-sm font-medium text-neutral-300 mb-2">Выберите вариант</label>
+                            <div id="subservice-options" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+                        </div>
+
+                        <!-- Динамический блок количества (для Beli и Фрагментов) -->
+                        <div id="quantity-container" class="md:col-span-2 hidden">
+                            <label for="quantity-input" id="quantity-label" class="block text-sm font-medium text-neutral-300 mb-2">Количество</label>
+                            <div class="flex items-center gap-3 max-w-xs">
+                                <button type="button" id="qty-minus" class="btn-outline w-12 h-12 rounded-xl font-bold text-lg flex items-center justify-center shrink-0">−</button>
+                                <input type="number" id="quantity-input" min="1" max="100" value="1" class="w-full bg-black border border-white/20 rounded-xl px-4 py-3 text-center text-white font-display font-bold focus:outline-none focus:border-white">
+                                <button type="button" id="qty-plus" class="btn-outline w-12 h-12 rounded-xl font-bold text-lg flex items-center justify-center shrink-0">+</button>
+                            </div>
+                        </div>
+
+                        <!-- Подсказка для Godhuman -->
+                        <div id="godhuman-notice" class="md:col-span-2 hidden">
+                            <div class="bg-white/5 border border-white/25 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="p-2.5 rounded-xl bg-white/10 text-white shrink-0">
+                                        <i data-lucide="message-square" class="w-5 h-5"></i>
+                                    </div>
+                                    <p class="text-sm text-neutral-200">
+                                        Для <strong class="text-white">Godhuman</strong> действует индивидуальный расчёт — напишите менеджеру в Discord: <strong class="text-white underline">universalprogrammer</strong>
+                                    </p>
+                                </div>
+                                <button type="button" onclick="copyDiscord()" class="btn-white px-4 py-2 rounded-xl text-xs font-bold shrink-0">
+                                    Копировать Discord
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Ориентировочная минимальная цена -->
+                        <div class="md:col-span-2 bg-black border border-white/20 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+                            <span class="text-xs uppercase tracking-wider text-neutral-400 font-semibold">Ориентировочная минимальная цена:</span>
+                            <span id="min-price-display" class="font-display font-bold text-lg sm:text-xl text-white">от Kitsune</span>
+                        </div>
+
+                        <!-- Категория оплаты -->
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-neutral-300 mb-2">Категория оплаты</label>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4" id="payment-type-tabs">
+                                <button type="button" data-type="mythics" class="pay-type-btn active px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border border-white bg-white text-black transition-all">
+                                    Мифики
+                                </button>
+                                <button type="button" data-type="skins" class="pay-type-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-white/20 bg-white/5 text-neutral-300 hover:border-white hover:text-white transition-all">
+                                    Скины
+                                </button>
+                                <button type="button" data-type="mutations" class="pay-type-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-white/20 bg-white/5 text-neutral-300 hover:border-white hover:text-white transition-all">
+                                    Мутации
+                                </button>
+                                <button type="button" data-type="perms" class="pay-type-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-white/20 bg-white/5 text-neutral-300 hover:border-white hover:text-white transition-all">
+                                    Перманенты
+                                </button>
+                            </div>
+
+                            <label for="payment-offer" class="block text-sm font-medium text-neutral-300 mb-2">Ваше предложение по оплате</label>
+                            <input type="text" id="payment-offer" required placeholder="Например: Kitsune или Yeti + Tiger (можно выбрать ниже)" class="w-full bg-black border border-white/20 rounded-xl px-4 py-3.5 text-white placeholder-neutral-600 focus:outline-none focus:border-white transition-colors">
+
+                            <!-- Динамические быстрые кнопки -->
+                            <div class="flex flex-wrap gap-2 mt-3" id="quick-offer-chips"></div>
+                        </div>
+
+                        <!-- Никнейм в Roblox -->
+                        <div>
+                            <label for="roblox-nick" class="block text-sm font-medium text-neutral-300 mb-2">Никнейм в Roblox</label>
+                            <input type="text" id="roblox-nick" required placeholder="Например: PirateKing_2026" class="w-full bg-black border border-white/20 rounded-xl px-4 py-3.5 text-white placeholder-neutral-600 focus:outline-none focus:border-white transition-colors">
+                        </div>
+
+                        <!-- Контакт клиента -->
+                        <div>
+                            <label for="contact-tag" class="block text-sm font-medium text-neutral-300 mb-2">Telegram или Discord</label>
+                            <input type="text" id="contact-tag" required placeholder="@username или discord_tag" class="w-full bg-black border border-white/20 rounded-xl px-4 py-3.5 text-white placeholder-neutral-600 focus:outline-none focus:border-white transition-colors">
+                        </div>
+
+                        <!-- Комментарий -->
+                        <div class="md:col-span-2">
+                            <label for="order-notes" class="block text-sm font-medium text-neutral-300 mb-2">Комментарий к заказу</label>
+                            <textarea id="order-notes" rows="3" placeholder="Текущий уровень, нужная раса, наличие Yama/Tushita или другие пожелания..." class="w-full bg-black border border-white/20 rounded-xl px-4 py-3.5 text-white placeholder-neutral-600 focus:outline-none focus:border-white transition-colors resize-none"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Итоговая плашка и кнопка отправки -->
+                    <div class="bg-black border border-white/20 rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div class="w-full sm:w-auto text-center sm:text-left">
+                            <div id="summary-category" class="text-xs text-neutral-400 uppercase tracking-wider font-semibold">Сводка • Мифики</div>
+                            <div id="estimated-price" class="font-display font-bold text-base sm:text-lg text-white mt-1 break-words">Предложение: не указано</div>
+                        </div>
+                        <button type="submit" id="submit-btn" class="btn-white w-full sm:w-auto px-8 py-4 rounded-xl font-bold flex items-center justify-center gap-2 text-base shrink-0">
+                            <i data-lucide="send" class="w-5 h-5"></i>
+                            <span>Отправить заказ в Telegram</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. Преимущества (4 карточки) -->
+    <section id="features" class="py-20 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-14">
+                <span class="text-neutral-400 font-semibold text-xs uppercase tracking-[0.2em]">Почему мы</span>
+                <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mt-2">Преимущества Universal Team</h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="mono-card rounded-2xl p-6">
+                    <div class="w-12 h-12 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center mb-5 text-white">
+                        <i data-lucide="terminal" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-base text-white mb-2">Собственный приватный скрипт</h3>
+                    <p class="text-neutral-400 text-sm leading-relaxed">Работаем исключительно на своём приватном скрипте Universal Team — без чужих решений и лишних рисков.</p>
+                </div>
+
+                <div class="mono-card rounded-2xl p-6">
+                    <div class="w-12 h-12 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center mb-5 text-white">
+                        <i data-lucide="zap" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-base text-white mb-2">Быстрое выполнение</h3>
+                    <p class="text-neutral-400 text-sm leading-relaxed">Автоматизированный фарм позволяет закрывать прокачку, рейды, Beli и фрагменты в минимальные сроки.</p>
+                </div>
+
+                <div class="mono-card rounded-2xl p-6">
+                    <div class="w-12 h-12 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center mb-5 text-white">
+                        <i data-lucide="shield-check" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-base text-white mb-2">Безопасность и гарантии</h3>
+                    <p class="text-neutral-400 text-sm leading-relaxed">119 выполненных заказов и рейтинг 4.7/5.0. Оплата проходит прозрачно через внутриигровой трейд.</p>
+                </div>
+
+                <div class="mono-card rounded-2xl p-6">
+                    <div class="w-12 h-12 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center mb-5 text-white">
+                        <i data-lucide="clock" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-base text-white mb-2">Работаем 10:00–24:00 МСК</h3>
+                    <p class="text-neutral-400 text-sm leading-relaxed">На связи ежедневно с утра и до полуночи по московскому времени. Быстро отвечаем и берём заказы в работу.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. Отзывы игроков -->
+    <section id="reviews" class="py-20 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-14">
+                <span class="text-neutral-400 font-semibold text-xs uppercase tracking-[0.2em]">Репутация • 4.7 / 5.0</span>
+                <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mt-2">Отзывы игроков</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="mono-card rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-1 text-white mb-4">
+                            <i data-lucide="star" class="w-4 h-4 fill-white"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-white"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-white"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-white"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-white"></i>
+                        </div>
+                        <p class="text-neutral-300 text-sm leading-relaxed mb-6">
+                            «Брал прокачку до MAX уровня за Kitsune. Сделали очень быстро на своём скрипте, всё чётко и без проблем.»
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-3 pt-4 border-t border-white/10">
+                        <div class="w-9 h-9 rounded-full bg-white text-black font-display font-bold flex items-center justify-center text-xs">A</div>
+                        <div>
+                            <div class="font-bold text-white text-sm">Alex_Shadow</div>
+                            <div class="text-xs text-neutral-500">Прокачка до MAX</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mono-card rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-1 text-white mb-4">
+                            <i data-lucide="star" class="w-4 h-4 fill-white"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-white"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-white"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-white"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-white"></i>
+                        </div>
+                        <p class="text-neutral-300 text-sm leading-relaxed mb-6">
+                            «Заказывал КДК с уже полученной Yama, отдал Yeti + Tiger. Всё сделали быстро, трейд прошёл честно.»
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-3 pt-4 border-t border-white/10">
+                        <div class="w-9 h-9 rounded-full bg-white text-black font-display font-bold flex items-center justify-center text-xs">K</div>
+                        <div>
+                            <div class="font-bold text-white text-sm">KiraBlox</div>
+                            <div class="text-xs text-neutral-500">Cursed Dual Katana</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mono-card rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-1 text-white mb-4">
+                            <i data-lucide="star" class="w-4 h-4 fill-white"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-white"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-white"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-white"></i>
+                            <i data-lucide="star" class="w-4 h-4 text-neutral-600"></i>
+                        </div>
+                        <p class="text-neutral-300 text-sm leading-relaxed mb-6">
+                            «Взял 20К фрагментов за Dough. Справились быстро, но пришлось чуть подождать очередь вечером. В целом топ!»
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-3 pt-4 border-t border-white/10">
+                        <div class="w-9 h-9 rounded-full bg-white text-black font-display font-bold flex items-center justify-center text-xs">D</div>
+                        <div>
+                            <div class="font-bold text-white text-sm">Danil_Rbx</div>
+                            <div class="text-xs text-neutral-500">Фарм фрагментов</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mono-card rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-1 text-white mb-4">
+                            <i data-lucide="star" class="w-4 h-4 fill-white"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-white"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-white"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-white"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-white"></i>
+                        </div>
+                        <p class="text-neutral-300 text-sm leading-relaxed mb-6">
+                            «Написал universalprogrammer в Discord по поводу Godhuman — сразу посчитал адекватную цену в фруктах и закрыл заказ.»
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-3 pt-4 border-t border-white/10">
+                        <div class="w-9 h-9 rounded-full bg-white text-black font-display font-bold flex items-center justify-center text-xs">M</div>
+                        <div>
+                            <div class="font-bold text-white text-sm">Max_Fruits</div>
+                            <div class="text-xs text-neutral-500">Godhuman</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. FAQ -->
+    <section id="faq" class="py-20 relative">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <span class="text-neutral-400 font-semibold text-xs uppercase tracking-[0.2em]">Вопросы</span>
+                <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mt-2">Частые вопросы</h2>
+            </div>
+
+            <div class="space-y-4">
+                <div class="faq-item mono-card rounded-2xl overflow-hidden">
+                    <button class="faq-trigger w-full px-6 py-5 text-left flex items-center justify-between gap-4 font-semibold text-white">
+                        <span>Как проходит оплата?</span>
+                        <i data-lucide="chevron-down" class="faq-icon w-5 h-5 text-neutral-400 shrink-0 transition-transform duration-300"></i>
+                    </button>
+                    <div class="faq-answer px-6 text-neutral-400 text-sm leading-relaxed">
+                        <p class="pb-5">Мы принимаем только <strong class="text-white">мифики, скины, мутации и перманенты</strong> — никаких рублей или переводов на карту. Оплата проходит через обычный внутриигровой трейд в Blox Fruits.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item mono-card rounded-2xl overflow-hidden">
+                    <button class="faq-trigger w-full px-6 py-5 text-left flex items-center justify-between gap-4 font-semibold text-white">
+                        <span>Как ориентироваться по Bloxfruitsvalues.com?</span>
+                        <i data-lucide="chevron-down" class="faq-icon w-5 h-5 text-neutral-400 shrink-0 transition-transform duration-300"></i>
+                    </button>
+                    <div class="faq-answer px-6 text-neutral-400 text-sm leading-relaxed">
+                        <p class="pb-5">Мы используем рыночные значения вроде <strong class="text-white">Bloxfruitsvalues.com</strong> как ориентир для оценки фруктов, скинов, мутаций и перманентов. Поскольку курс на сайте может меняться после обновлений, итоговую стоимость мы фиксируем при подтверждении заказа.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item mono-card rounded-2xl overflow-hidden">
+                    <button class="faq-trigger w-full px-6 py-5 text-left flex items-center justify-between gap-4 font-semibold text-white">
+                        <span>Безопасно ли это?</span>
+                        <i data-lucide="chevron-down" class="faq-icon w-5 h-5 text-neutral-400 shrink-0 transition-transform duration-300"></i>
+                    </button>
+                    <div class="faq-answer px-6 text-neutral-400 text-sm leading-relaxed">
+                        <p class="pb-5">Да, мы выполняем все заказы с помощью <strong class="text-white">собственного приватного скрипта Universal Team</strong>. За нашей спиной 119 выполненных заказов и средний рейтинг 4.7 / 5.0.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item mono-card rounded-2xl overflow-hidden">
+                    <button class="faq-trigger w-full px-6 py-5 text-left flex items-center justify-between gap-4 font-semibold text-white">
+                        <span>Как заказать Godhuman?</span>
+                        <i data-lucide="chevron-down" class="faq-icon w-5 h-5 text-neutral-400 shrink-0 transition-transform duration-300"></i>
+                    </button>
+                    <div class="faq-answer px-6 text-neutral-400 text-sm leading-relaxed">
+                        <p class="pb-5">Цена на Godhuman зависит от того, какие стили боя и какое мастери у вас уже прокачаны. Напишите менеджеру в Discord: <strong class="text-white">universalprogrammer</strong> — он быстро сделает индивидуальный расчёт.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8. Футер -->
+    <footer class="border-t border-white/15 bg-black/90 backdrop-blur-md py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="flex flex-col sm:flex-row items-center gap-3 text-center sm:text-left">
+                <div class="px-2.5 py-1 rounded-md border-2 border-white bg-black transform -rotate-6">
+                    <span class="font-display font-black italic text-xs tracking-tighter text-white">UNIVERSAL</span>
+                </div>
+                <span class="text-neutral-400 text-sm">© 2026 Universal Team • График: 10:00 – 24:00 МСК</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-5 text-sm text-neutral-400">
+                <button type="button" onclick="copyDiscord()" class="hover:text-white transition-colors inline-flex items-center gap-1.5">
+                    <i data-lucide="message-square" class="w-4 h-4"></i>
+                    Discord: <span class="text-white font-semibold">universalprogrammer</span>
+                </button>
+                <a href="#services" class="hover:text-white transition-colors">Услуги</a>
+                <a href="#order" class="hover:text-white transition-colors">Калькулятор</a>
+                <a href="#faq" class="hover:text-white transition-colors">FAQ</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Логика приложения -->
+    <script>
+        // ============================================================
+        // НАСТРОЙКИ TELEGRAM-БОТА (замените на реальные данные)
+        // ============================================================
+        const TG_BOT_TOKEN = 'ВСТАВЬ_СЮДА_ТОКЕН_ОТ_BOTFATHER';
+        const TG_CHAT_ID = 'ВСТАВЬ_СЮДА_СВОЙ_CHAT_ID';
+
+        // 7 услуг Universal Team (строго без Левиафана и без Отчетности)
+        const services = [
+            {
+                id: 'max-lvl',
+                category: 'leveling',
+                tag: 'Прокачка и фарм',
+                title: 'Прокачка до MAX уровня',
+                desc: 'Быстрая прокачка аккаунта с текущего уровня до максимального с помощью собственного приватного скрипта.',
+                priceSummary: 'от Kitsune',
+                icon: 'trending-up',
+                type: 'simple',
+                basePrice: 'от Kitsune'
+            },
+            {
+                id: 'beli-farm',
+                category: 'leveling',
+                tag: 'Прокачка и фарм',
+                title: 'Фарм Beli',
+                desc: 'Скоростной фарм игровой валюты на нашем скрипте. Цена указана за каждый 1 миллион Beli.',
+                priceSummary: 'от T-Rex / 1M Beli',
+                icon: 'coins',
+                type: 'quantity',
+                unitLabel: 'Сколько миллионов Beli нужно? (1M)',
+                unitName: '1M Beli',
+                unitPrice: 'T-Rex'
+            },
+            {
+                id: 'frag-farm',
+                category: 'leveling',
+                tag: 'Прокачка и фарм',
+                title: 'Фарм фрагментов',
+                desc: 'Быстрый фарм фрагментов для пробуждения фруктов, стилей боя и покупок. Цена за каждые 10K фрагментов.',
+                priceSummary: 'от Dough / 10K',
+                icon: 'gem',
+                type: 'quantity',
+                unitLabel: 'Сколько раз по 10K фрагментов нужно?',
+                unitName: '10K фрагментов',
+                unitPrice: 'Dough'
+            },
+            {
+                id: 'race-v4',
+                category: 'race_raids',
+                tag: 'Расы и рейды',
+                title: 'Фулл V4 раса',
+                desc: 'Полное пробуждение любой расы. С фармом фрагментов — от Kitsune, без фарма фрагментов — от Magnet.',
+                priceSummary: 'от Magnet / Kitsune',
+                icon: 'crown',
+                type: 'options',
+                optionsLabel: 'Выберите вариант V4',
+                options: [
+                    { id: 'v4-with-frag', label: 'С фармом фрагментов', price: 'от Kitsune' },
+                    { id: 'v4-no-frag', label: 'Без фарма фрагментов', price: 'от Magnet' }
+                ]
+            },
+            {
+                id: 'raid-pack',
+                category: 'race_raids',
+                tag: 'Расы и рейды',
+                title: 'Пак рейдов',
+                desc: '10 обычных рейдов — от Yeti. 5–6 Advanced рейдов — от Yeti + Tiger.',
+                priceSummary: 'от Yeti',
+                icon: 'swords',
+                type: 'options',
+                optionsLabel: 'Выберите пакет рейдов',
+                options: [
+                    { id: 'raid-normal', label: '10 обычных рейдов', price: 'от Yeti' },
+                    { id: 'raid-adv', label: '5–6 Advanced рейдов', price: 'от Yeti + Tiger' }
+                ]
+            },
+            {
+                id: 'cdk',
+                category: 'swords_styles',
+                tag: 'Мечи и стили',
+                title: 'КДК (Cursed Dual Katana)',
+                desc: 'Полностью — от Magnet. Если получена Tushita или Yama — от Yeti + Tiger. Если обе — от Yeti.',
+                priceSummary: 'от Yeti / Magnet',
+                icon: 'sword',
+                type: 'options',
+                optionsLabel: 'Какой у вас текущий прогресс по КДК?',
+                options: [
+                    { id: 'cdk-full', label: 'Полностью (с нуля)', price: 'от Magnet' },
+                    { id: 'cdk-one', label: 'Получена Tushita или Yama', price: 'от Yeti + Tiger' },
+                    { id: 'cdk-both', label: 'Получены Tushita и Yama', price: 'от Yeti' }
+                ]
+            },
+            {
+                id: 'godhuman',
+                category: 'swords_styles',
+                tag: 'Мечи и стили',
+                title: 'Godhuman',
+                desc: 'Индивидуальный расчёт в зависимости от текущего прогресса. Пишите менеджеру в Discord: universalprogrammer.',
+                priceSummary: 'Индивидуально (Discord)',
+                icon: 'zap',
+                type: 'custom',
+                basePrice: 'Индивидуально — Discord: universalprogrammer'
+            }
+        ];
+
+        // Категории оплаты и быстрые варианты
+        const paymentCategories = {
+            mythics: {
+                label: 'Мифики',
+                items: ['Kitsune', 'Yeti', 'Magnet', 'Tiger', 'Dough', 'T-Rex', 'Dragon', 'Leopard', 'Mammoth', 'Venom']
+            },
+            skins: {
+                label: 'Скины',
+                items: ['Эксклюзивный скин', 'Ограниченный скин', 'Скин на меч', 'Скин на фрукт', 'Цвет Хаки / Аура']
+            },
+            mutations: {
+                label: 'Мутации',
+                items: ['Редкая мутация', 'Мифическая мутация', 'Любая мутация']
+            },
+            perms: {
+                label: 'Перманенты',
+                items: ['Perm Buddha', 'Perm Portal', 'Perm Dough', 'Perm Kitsune', 'Perm Magma', 'Perm Dragon', 'Другой Perm']
+            }
+        };
+
+        let activePaymentType = 'mythics';
+        let selectedSubOption = null;
+
+        // DOM элементы
+        const servicesGrid = document.getElementById('services-grid');
+        const serviceSelect = document.getElementById('service-select');
+        const subserviceContainer = document.getElementById('subservice-container');
+        const subserviceLabel = document.getElementById('subservice-label');
+        const subserviceOptions = document.getElementById('subservice-options');
+        const quantityContainer = document.getElementById('quantity-container');
+        const quantityLabel = document.getElementById('quantity-label');
+        const quantityInput = document.getElementById('quantity-input');
+        const godhumanNotice = document.getElementById('godhuman-notice');
+        const minPriceDisplay = document.getElementById('min-price-display');
+        const paymentOfferInput = document.getElementById('payment-offer');
+        const quickOfferChips = document.getElementById('quick-offer-chips');
+        const payTypeBtns = document.querySelectorAll('.pay-type-btn');
+        const summaryCategory = document.getElementById('summary-category');
+        const estimatedPrice = document.getElementById('estimated-price');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+
+        // Рендер карточек услуг
+        function renderServices(category = 'all') {
+            const filtered = category === 'all'
+                ? services
+                : services.filter(item => item.category === category);
+
+            servicesGrid.innerHTML = filtered.map(item => `
+                <article class="mono-card rounded-2xl p-6 flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-11 h-11 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-white group-hover:bg-white group-hover:text-black transition-colors">
+                                <i data-lucide="${item.icon}" class="w-5 h-5"></i>
+                            </div>
+                            <span class="text-[11px] uppercase tracking-wider font-semibold text-neutral-300 border border-white/15 bg-white/5 px-2.5 py-1 rounded-lg">
+                                ${item.tag}
+                            </span>
+                        </div>
+                        <h3 class="font-display font-bold text-lg text-white mb-2">${item.title}</h3>
+                        <p class="text-neutral-400 text-sm leading-relaxed mb-6">${item.desc}</p>
+                    </div>
+                    <div class="flex items-center justify-between pt-4 border-t border-white/10 gap-3">
+                        <div>
+                            <span class="text-[10px] uppercase tracking-wider text-neutral-500 block">Минимальная цена</span>
+                            <span class="font-display font-bold text-xs sm:text-sm text-white">${item.priceSummary}</span>
+                        </div>
+                        <button onclick="selectService('${item.id}')" class="btn-white px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-1.5 shrink-0">
+                            Выбрать
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </article>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        // Заполнение селекта услуг
+        function populateSelect() {
+            serviceSelect.innerHTML = services.map(item =>
+                `<option value="${item.id}">${item.title}</option>`
+            ).join('');
+            onServiceChange();
+        }
+
+        // Обработка смены услуги в калькуляторе
+        function onServiceChange() {
+            const service = services.find(s => s.id === serviceSelect.value);
+            if (!service) return;
+
+            subserviceContainer.classList.add('hidden');
+            quantityContainer.classList.add('hidden');
+            godhumanNotice.classList.add('hidden');
+            selectedSubOption = null;
+
+            if (service.type === 'options') {
+                subserviceContainer.classList.remove('hidden');
+                subserviceLabel.textContent = service.optionsLabel;
+                selectedSubOption = service.options[0];
+                renderSubOptions(service.options);
+            } else if (service.type === 'quantity') {
+                quantityContainer.classList.remove('hidden');
+                quantityLabel.textContent = service.unitLabel;
+                quantityInput.value = 1;
+            } else if (service.type === 'custom') {
+                godhumanNotice.classList.remove('hidden');
+            }
+
+            updateSummary();
+        }
+
+        // Рендер кнопок подуслуг (V4, Рейды, КДК)
+        function renderSubOptions(options) {
+            subserviceOptions.innerHTML = options.map(opt => {
+                const isActive = selectedSubOption && selectedSubOption.id === opt.id;
+                const cls = isActive
+                    ? 'bg-white text-black border-white font-bold'
+                    : 'bg-white/5 text-neutral-300 border-white/20 hover:border-white hover:text-white font-medium';
+                return `
+                    <button type="button" data-opt-id="${opt.id}" class="subopt-btn p-3.5 rounded-xl border text-left transition-all ${cls}">
+                        <div class="text-sm leading-snug">${opt.label}</div>
+                        <div class="text-xs mt-1 ${isActive ? 'text-neutral-700' : 'text-neutral-400'}">${opt.price}</div>
+                    </button>
+                `;
+            }).join('');
+
+            subserviceOptions.querySelectorAll('.subopt-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.getAttribute('data-opt-id');
+                    selectedSubOption = options.find(o => o.id === id);
+                    renderSubOptions(options);
+                    updateSummary();
+                });
+            });
+        }
+
+        // Вычисление строки минимальной цены
+        function getMinPriceString() {
+            const service = services.find(s => s.id === serviceSelect.value);
+            if (!service) return '—';
+            if (service.type === 'simple') return service.basePrice;
+            if (service.type === 'custom') return service.basePrice;
+            if (service.type === 'options' && selectedSubOption) return selectedSubOption.price;
+            if (service.type === 'quantity') {
+                const qty = Math.max(1, parseInt(quantityInput.value, 10) || 1);
+                return qty === 1
+                    ? `от ${service.unitPrice} (за ${service.unitName})`
+                    : `от ${qty}x ${service.unitPrice} (за ${qty} × ${service.unitName})`;
+            }
+            return '—';
+        }
+
+        // Рендер быстрых кнопок оплаты
+        function renderQuickChips(type) {
+            const items = paymentCategories[type].items;
+            const currentParts = paymentOfferInput.value
+                .split(/\s*\+\s*|\s*,\s*/)
+                .map(s => s.trim())
+                .filter(Boolean);
+
+            quickOfferChips.innerHTML = items.map(item => {
+                const isSelected = currentParts.includes(item);
+                const classes = isSelected
+                    ? 'bg-white text-black border-white'
+                    : 'bg-white/5 text-neutral-300 border-white/20 hover:border-white hover:text-white';
+                return `<button type="button" data-offer="${item}" class="quick-chip px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${classes}">${item}</button>`;
+            }).join('');
+
+            quickOfferChips.querySelectorAll('.quick-chip').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    const offerItem = chip.getAttribute('data-offer');
+                    const current = paymentOfferInput.value.trim();
+                    const parts = current ? current.split(/\s*\+\s*|\s*,\s*/).map(s => s.trim()).filter(Boolean) : [];
+                    const idx = parts.indexOf(offerItem);
+                    if (idx === -1) {
+                        parts.push(offerItem);
+                    } else {
+                        parts.splice(idx, 1);
+                    }
+                    paymentOfferInput.value = parts.join(' + ');
+                    renderQuickChips(activePaymentType);
+                    updateSummary();
+                });
+            });
+        }
+
+        // Обновление сводки
+        function updateSummary() {
+            minPriceDisplay.textContent = getMinPriceString();
+            const offer = paymentOfferInput.value.trim();
+            const catLabel = paymentCategories[activePaymentType].label;
+            summaryCategory.textContent = `Сводка • ${catLabel}`;
+            estimatedPrice.textContent = offer ? `Предложение: ${offer}` : 'Предложение: не указано';
+        }
+
+        // Выбор услуги с карточки
+        window.selectService = function(id) {
+            serviceSelect.value = id;
+            onServiceChange();
+            document.getElementById('order').scrollIntoView({ behavior: 'smooth' });
+        };
+
+        // Показ Toast
+        function showToast(title, message, iconName = 'check-circle-2') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-title').textContent = title;
+            document.getElementById('toast-msg').textContent = message;
+            const iconEl = document.getElementById('toast-icon');
+            iconEl.setAttribute('data-lucide', iconName);
+            lucide.createIcons();
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 4200);
+        }
+
+        // Универсальное копирование текста
+        function copyToClipboard(text, successMsg) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('Скопировано', successMsg, 'copy');
+            } catch (err) {
+                showToast('Ошибка', 'Не удалось скопировать текст вручную.', 'alert-circle');
+            }
+            document.body.removeChild(ta);
+        }
+
+        window.copyDiscord = function() {
+            copyToClipboard('universalprogrammer', 'Discord universalprogrammer скопирован в буфер обмена.');
+        };
+
+        // Кнопки +/- количества
+        document.getElementById('qty-minus').addEventListener('click', () => {
+            const val = parseInt(quantityInput.value, 10) || 1;
+            if (val > 1) {
+                quantityInput.value = val - 1;
+                updateSummary();
+            }
+        });
+        document.getElementById('qty-plus').addEventListener('click', () => {
+            const val = parseInt(quantityInput.value, 10) || 1;
+            if (val < 100) {
+                quantityInput.value = val + 1;
+                updateSummary();
+            }
+        });
+        quantityInput.addEventListener('input', updateSummary);
+
+        // Слушатель смены услуги
+        serviceSelect.addEventListener('change', onServiceChange);
+
+        // Переключение типа оплаты
+        payTypeBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                payTypeBtns.forEach(b => {
+                    b.classList.remove('bg-white', 'text-black', 'border-white', 'font-bold');
+                    b.classList.add('bg-white/5', 'text-neutral-300', 'border-white/20', 'font-semibold');
+                });
+                btn.classList.remove('bg-white/5', 'text-neutral-300', 'border-white/20', 'font-semibold');
+                btn.classList.add('bg-white', 'text-black', 'border-white', 'font-bold');
+                activePaymentType = btn.getAttribute('data-type');
+                renderQuickChips(activePaymentType);
+                updateSummary();
+            });
+        });
+
+        // Фильтры услуг
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => {
+                    b.classList.remove('bg-white', 'text-black', 'shadow-lg');
+                    b.classList.add('mono-card', 'text-neutral-300');
+                });
+                btn.classList.remove('mono-card', 'text-neutral-300');
+                btn.classList.add('bg-white', 'text-black', 'shadow-lg');
+                renderServices(btn.getAttribute('data-category'));
+            });
+        });
+
+        paymentOfferInput.addEventListener('input', updateSummary);
+
+        // Модальное окно fallback
+        const orderModal = document.getElementById('order-modal');
+        const modalOrderText = document.getElementById('modal-order-text');
+        document.getElementById('close-modal-btn').addEventListener('click', () => {
+            orderModal.classList.add('hidden');
+            orderModal.classList.remove('flex');
+        });
+        orderModal.addEventListener('click', (e) => {
+            if (e.target === orderModal) {
+                orderModal.classList.add('hidden');
+                orderModal.classList.remove('flex');
+            }
+        });
+        document.getElementById('copy-order-btn').addEventListener('click', () => {
+            copyToClipboard(modalOrderText.value, 'Текст заявки скопирован! Отправьте его в Discord universalprogrammer.');
+        });
+        document.getElementById('copy-discord-btn').addEventListener('click', () => {
+            window.copyDiscord();
+        });
+
+        // Отправка заказа в Telegram Bot API
+        document.getElementById('order-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const service = services.find(s => s.id === serviceSelect.value);
+            const optionText = service.type === 'options' && selectedSubOption
+                ? ` (${selectedSubOption.label})`
+                : service.type === 'quantity'
+                    ? ` (${Math.max(1, parseInt(quantityInput.value, 10) || 1)} × ${service.unitName})`
+                    : '';
+            const minPrice = getMinPriceString();
+            const catLabel = paymentCategories[activePaymentType].label;
+            const offer = paymentOfferInput.value.trim();
+            const nick = document.getElementById('roblox-nick').value.trim();
+            const contact = document.getElementById('contact-tag').value.trim();
+            const notes = document.getElementById('order-notes').value.trim() || 'Нет';
+
+            const messageText = [
+                '🔥 НОВАЯ ЗАЯВКА — UNIVERSAL TEAM',
+                `🛠 Услуга: ${service.title}${optionText}`,
+                `📌 Мин. цена: ${minPrice}`,
+                `💎 Категория оплаты: ${catLabel}`,
+                `🎁 Предложение клиента: ${offer}`,
+                `🎮 Ник в Roblox: ${nick}`,
+                `📞 Контакт: ${contact}`,
+                `📝 Комментарий: ${notes}`
+            ].join('\n');
+
+            const isPlaceholder =
+                TG_BOT_TOKEN === 'ВСТАВЬ_СЮДА_ТОКЕН_ОТ_BOTFATHER' ||
+                TG_CHAT_ID === 'ВСТАВЬ_СЮДА_СВОЙ_CHAT_ID' ||
+                !TG_BOT_TOKEN.trim() ||
+                !TG_CHAT_ID.trim();
+
+            if (isPlaceholder) {
+                modalOrderText.value = messageText;
+                orderModal.classList.remove('hidden');
+                orderModal.classList.add('flex');
+                return;
+            }
+
+            const submitBtn = document.getElementById('submit-btn');
+            const originalHTML = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span>Отправка...</span>';
+
+            try {
+                const res = await fetch(`https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        chat_id: TG_CHAT_ID,
+                        text: messageText
+                    })
+                });
+                const data = await res.json();
+                if (data && data.ok) {
+                    showToast('Заказ отправлен!', 'Заявка успешно доставлена команде Universal Team в Telegram.', 'check-circle-2');
+                    e.target.reset();
+                    onServiceChange();
+                    renderQuickChips(activePaymentType);
+                } else {
+                    throw new Error('Telegram API error');
+                }
+            } catch (err) {
+                modalOrderText.value = messageText;
+                orderModal.classList.remove('hidden');
+                orderModal.classList.add('flex');
+                showToast('Ошибка отправки', 'Не удалось отправить напрямую в Telegram. Скопируйте заявку из окна.', 'alert-circle');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalHTML;
+                lucide.createIcons();
+            }
+        });
+
+        // Мобильное меню
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        // Аккордеон FAQ
+        document.querySelectorAll('.faq-trigger').forEach(trigger => {
+            trigger.addEventListener('click', () => {
+                const item = trigger.closest('.faq-item');
+                item.classList.toggle('open');
+            });
+        });
+
+        // Параллакс фонового логотипа UNIVERSAL
+        const parallaxLogo = document.getElementById('parallax-logo');
+        window.addEventListener('scroll', () => {
+            const offset = window.scrollY * 0.05;
+            parallaxLogo.style.transform = `rotate(-10deg) translateY(${offset}px)`;
+        }, { passive: true });
+
+        // Инициализация
+        renderServices('all');
+        populateSelect();
+        renderQuickChips(activePaymentType);
+        lucide.createIcons();
+    </script>
+</body>
+</html>
